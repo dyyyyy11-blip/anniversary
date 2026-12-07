@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#FBF8F3">
+<title>小宝 · 我们的一年</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&display=swap">
+<style>
+  :root{
+    --paper:#FBF8F3;
+    --paper-2:#F4EEE4;
+    --ink:#3B3430;
+    --ink-2:#6E635C;
+    --ink-3:#A2968C;
+    --sakura:#E6AFB4;
+    --sakura-deep:#C97F8A;
+    --moss:#A9B6A3;
+    --line:rgba(59,52,48,.12);
+    --serif:"Noto Serif SC","Songti SC",STSong,SimSun,serif;
+    --hand:"Ma Shan Zheng","Kaiti SC",STKaiti,KaiTi,"楷体",serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:var(--serif);font-weight:300;line-height:1.9;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  body.locked{overflow:hidden;height:100vh}
+  img{display:block;max-width:100%}
+  ::selection{background:var(--sakura);color:#fff}
+
+  .grain{
+    position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.32;
+    background-image:radial-gradient(rgba(59,52,48,.055) 1px, transparent 1px);
+    background-size:3px 3px;mix-blend-mode:multiply;
+  }
+
+  /* ================= 密码门 ================= */
+  #lock{
+    position:fixed;inset:0;z-index:100;background:var(--paper);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:28px 24px calc(28px + env(safe-area-inset-bottom));
+    transition:opacity .9s ease, visibility .9s;
+  }
+  #lock.gone{opacity:0;visibility:hidden}
+  .lock-inner{width:100%;max-width:310px;text-align:center}
+  .lock-mark{
+    width:50px;height:50px;margin:0 auto 24px;border:1px solid var(--line);
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+  }
+  .lock-mark svg{width:21px;height:21px}
+  .lock-title{font-family:var(--hand);font-size:23px;letter-spacing:3px;margin:0 0 8px;font-weight:400}
+  .lock-sub{font-size:11.5px;color:var(--ink-3);letter-spacing:3px;margin:0 0 30px}
+  .dots{display:flex;gap:18px;justify-content:center;margin-bottom:12px}
+  .dot-key{width:11px;height:11px;border-radius:50%;border:1px solid var(--ink-3);transition:all .25s}
+  .dot-key.on{background:var(--sakura-deep);border-color:var(--sakura-deep);transform:scale(1.12)}
+  .dots.shake{animation:shake .42s}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}
+    40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}
+  }
+  .lock-hint{font-size:11px;letter-spacing:2px;color:var(--ink-3);height:18px;margin-bottom:20px;transition:color .3s}
+  .lock-hint.err{color:var(--sakura-deep)}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .kbtn{
+    height:56px;border:1px solid var(--line);border-radius:2px;
+    background:rgba(255,255,255,.55);font-family:var(--serif);font-size:20px;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    transition:background .2s, transform .1s;
+  }
+  .kbtn:active{background:#fff;transform:scale(.96)}
+  .kbtn.blank{border:none;background:none;cursor:default}
+  .kbtn.del{font-size:12px;letter-spacing:1px;color:var(--ink-2)}
+
+  /* ================= 花瓣 ================= */
+  #petals{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+  .petal{
+    position:absolute;top:-6vh;width:9px;height:12px;
+    border-radius:60% 0 60% 0;background:var(--sakura);opacity:.5;
+    animation:fall linear infinite;
+  }
+  @keyframes fall{
+    0%{transform:translate3d(0,-8vh,0) rotate(0deg)}
+    100%{transform:translate3d(40px,108vh,0) rotate(300deg)}
+  }
+
+  /* ================= 月份轨 ================= */
+  .rail{
+    position:fixed;top:0;left:0;right:0;z-index:60;
+    padding:calc(env(safe-area-inset-top) + 9px) 15px 7px;
+    background:linear-gradient(rgba(251,248,243,.98),rgba(251,248,243,.88));
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(59,52,48,.06);
+    transform:translateY(-115%);transition:transform .55s cubic-bezier(.2,.7,.3,1);
+  }
+  .rail.on{transform:none}
+  .rail-bar{position:relative;height:2px;background:rgba(59,52,48,.10);border-radius:2px;margin:0 1px 8px}
+  .rail-bar i{
+    position:absolute;left:0;top:0;height:2px;width:0;border-radius:2px;
+    background:linear-gradient(90deg,var(--sakura),var(--sakura-deep));
+    transition:width .35s ease;
+  }
+  .rail-months{display:grid;grid-template-columns:repeat(18,1fr);align-items:end;text-align:center}
+  .rail-months b{
+    font-weight:400;font-size:8.5px;letter-spacing:0;color:var(--ink-3);
+    transition:color .3s, transform .3s;transform-origin:center bottom;
+  }
+  .rail-months b.yr{font-size:8px;color:var(--ink-3);opacity:.7;margin-right:2px}
+  .rail-months b.act{color:var(--sakura-deep);font-weight:600;transform:scale(1.35)}
+
+  /* ================= 音乐按钮 ================= */
+  #bgmBtn{
+    position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:70;
+    width:44px;height:44px;border-radius:50%;border:1px solid rgba(59,52,48,.12);
+    background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:0 6px 18px -10px rgba(59,52,48,.45);
+  }
+  #bgmBtn.on{display:flex}
+  #bgmBtn svg{width:18px;height:18px}
+  #bgmBtn .wave{display:none}
+  #bgmBtn.playing .note{display:none}
+  #bgmBtn.playing .wave{display:block}
+  #bgmBtn.playing{animation:breathe 3.4s ease-in-out infinite}
+  @keyframes breathe{0%,100%{box-shadow:0 6px 18px -10px rgba(59,52,48,.45)}50%{box-shadow:0 8px 22px -8px rgba(201,127,138,.55)}}
+
+  /* ================= 主体 ================= */
+  main{position:relative;z-index:3;opacity:0;transition:opacity 1.2s ease .15s}
+  main.show{opacity:1}
+
+  .hero{
+    min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;padding:70px 26px;text-align:center;position:relative;
+  }
+  .hero-line{width:1px;height:52px;background:linear-gradient(var(--line),var(--sakura));margin-bottom:30px}
+  .hero-eyebrow{font-size:10.5px;letter-spacing:6px;color:var(--ink-3);margin:0 0 20px}
+  .hero-name{
+    font-family:var(--hand);font-size:clamp(32px,9.6vw,52px);
+    letter-spacing:.12em;margin:0;line-height:1.4;font-weight:400;
+    padding-left:.12em;
+  }
+  .hero-sub{
+    font-size:11.5px;letter-spacing:3px;color:var(--ink-3);margin:16px 0 0;
+  }
+  .days-wrap{margin:36px 0 0;display:flex;align-items:baseline;justify-content:center;gap:7px}
+  .days-num{font-size:clamp(58px,19vw,96px);line-height:1;font-weight:300;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+  .days-unit{font-size:12px;letter-spacing:3px;color:var(--ink-2)}
+  .hero-date{font-size:11px;letter-spacing:2px;color:var(--ink-3);margin:14px 0 0}
+  .hero-today{margin-top:20px;font-family:var(--hand);font-size:17px;color:var(--sakura-deep);letter-spacing:2px;opacity:0;transition:opacity .9s}
+  .hero-today.on{opacity:1}
+  .scroll-cue{
+    position:absolute;bottom:30px;left:50%;transform:translateX(-50%);
+    font-size:9.5px;letter-spacing:4px;color:var(--ink-3);
+    display:flex;flex-direction:column;align-items:center;gap:9px;
+  }
+  .scroll-cue i{display:block;width:1px;height:28px;background:var(--line);animation:cue 2.2s ease-in-out infinite}
+  @keyframes cue{0%,100%{opacity:.2;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+
+  .section{max-width:700px;margin:0 auto;padding:80px 26px}
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .95s ease, transform .95s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  .intro{text-align:center}
+  .intro .lead{font-family:var(--hand);font-size:20px;letter-spacing:1.5px;color:var(--ink);margin:0 0 24px}
+  .intro p{font-size:14.5px;line-height:2.15;color:var(--ink-2);margin:0 0 1.2em}
+  .intro .faint{font-size:12px;color:var(--ink-3);letter-spacing:1px}
+
+  .divider{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0 40px}
+  .divider span{width:36px;height:1px;background:var(--line)}
+  .divider em{font-style:normal;color:var(--sakura);font-size:10px;letter-spacing:2px}
+
+  /* ================= 时间线 ================= */
+  .timeline{max-width:720px;margin:0 auto;padding:8px 22px 20px;position:relative}
+  .timeline:before{
+    content:"";position:absolute;left:33px;top:10px;bottom:36px;width:1px;
+    background:linear-gradient(rgba(230,175,180,.15),rgba(201,127,138,.55) 8%,rgba(201,127,138,.35) 92%,rgba(230,175,180,.1));
+  }
+  .node{position:relative;padding-left:34px;margin:0 0 58px}
+  .node-dot{
+    position:absolute;left:6px;top:14px;width:11px;height:11px;border-radius:50%;
+    background:var(--paper);border:1px solid var(--sakura-deep);
+    box-shadow:0 0 0 4px var(--paper);transition:background .4s, transform .4s;
+  }
+  .node.seen .node-dot{background:var(--sakura-deep)}
+  .node-big .node-dot{width:14px;height:14px;left:4.5px;top:12px;background:var(--sakura-deep)}
+
+  .when{
+    display:flex;align-items:baseline;gap:8px;margin:0 0 10px;
+    font-size:10.5px;letter-spacing:2.5px;color:var(--sakura-deep);
+  }
+  .when b{font-weight:400;font-size:13px;letter-spacing:1px;color:var(--ink-2)}
+
+  .card{
+    background:rgba(255,255,255,.66);
+    border:1px solid var(--line);border-radius:2px;
+    padding:20px 18px 22px;
+    box-shadow:0 20px 40px -34px rgba(59,52,48,.55), 0 1px 3px rgba(59,52,48,.03);
+  }
+  .card h3{
+    font-family:var(--hand);font-weight:400;font-size:clamp(20px,5.6vw,25px);
+    letter-spacing:1.5px;line-height:1.55;margin:0 0 12px;color:var(--ink);
+  }
+  .card p{font-size:14.6px;line-height:2.1;color:var(--ink-2);margin:0 0 .95em}
+  .card p:last-child{margin-bottom:0}
+  .card .accent{color:var(--sakura-deep)}
+
+  /* 没有照片的章节 */
+  .node-plain .card{background:transparent;border:none;box-shadow:none;padding:0 2px}
+  .node-plain .card p{font-size:14.8px}
+
+  /* 大数字 */
+  .bigword{
+    font-family:var(--hand);font-size:64px;line-height:1;color:rgba(201,127,138,.28);
+    letter-spacing:2px;margin:2px 0 6px;
+  }
+
+  /* 照片 */
+  .shots{display:grid;gap:9px;margin:16px 0 2px}
+  .shots.one{grid-template-columns:1fr}
+  .shots.two{grid-template-columns:1fr 1fr}
+  .shots.three{grid-template-columns:1fr 1fr 1fr}
+  .shots .shot:last-child:nth-child(odd){grid-column:1/-1}
+  .shot{
+    margin:0;background:#fff;padding:6px 6px 24px;border-radius:1px;position:relative;
+    box-shadow:0 12px 26px -18px rgba(59,52,48,.55), 0 1px 2px rgba(59,52,48,.06);
+    transform:rotate(-.9deg);cursor:pointer;
+  }
+  .shot:nth-child(2n){transform:rotate(.8deg)}
+  .shot:nth-child(3n){transform:rotate(-.4deg)}
+  .shot img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--paper-2)}
+  .shots.three .shot img{aspect-ratio:1/1}
+  .shot figcaption{
+    position:absolute;left:4px;right:4px;bottom:6px;text-align:center;
+    font-family:var(--hand);font-size:11px;color:var(--ink-2);letter-spacing:.5px;
+  }
+
+  /* 视频 */
+  .vid{margin:16px 0 0;position:relative}
+  .card > .vid{max-width:288px;margin:16px auto 0}
+  .vid video{width:100%;aspect-ratio:3/4;object-fit:cover;background:#1c1816;display:block;border-radius:2px}
+  .vid figcaption{text-align:center;font-size:10.5px;letter-spacing:1.5px;color:var(--ink-3);padding:8px 0 2px}
+
+  .strip-x{
+    display:flex;gap:9px;overflow-x:auto;margin:16px -18px 0;padding:2px 18px 10px;
+    scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  }
+  .strip-x::-webkit-scrollbar{display:none}
+  .strip-x .vid{flex:0 0 62%;margin:0;scroll-snap-align:start}
+  .strip-x .vid video{aspect-ratio:3/4}
+
+  /* 小作文 */
+  .note{
+    margin:18px 0 0;padding:14px 15px 15px;position:relative;
+    background:linear-gradient(178deg,#FFFDF8,#FBF4E9);
+    border:1px solid rgba(201,127,138,.26);border-radius:2px;
+  }
+  .note:before{
+    content:"“";position:absolute;right:10px;top:0;font-family:Georgia,serif;
+    font-size:42px;line-height:1;color:rgba(201,127,138,.18);
+  }
+  .note-tag{
+    display:block;font-size:9.5px;letter-spacing:1.8px;color:var(--sakura-deep);
+    margin:0 0 7px;opacity:.9;
+  }
+  .note p{
+    font-family:var(--hand);font-size:16px;line-height:1.95;
+    color:#4A3F39;margin:0;letter-spacing:.4px;
+  }
+
+  /* 清单 */
+  .gifts{list-style:none;margin:14px 0 0;padding:0;border-top:1px dashed rgba(59,52,48,.14)}
+  .gifts li{
+    display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(59,52,48,.1);
+    font-size:13px;color:var(--ink-2);line-height:1.75;
+  }
+  .gifts li b{font-weight:400;color:var(--ink);flex:0 0 auto}
+  .gifts li span{color:var(--ink-3);font-size:12px}
+
+  /* ================= 信 ================= */
+  .letter-wrap{padding:26px 0 10px;max-width:640px;margin:0 auto;text-align:left}
+  .letter-head{text-align:center;margin:0 0 26px}
+  .letter-head .t{font-family:var(--hand);font-size:24px;letter-spacing:3px;margin:0}
+  .letter-head .s{font-size:10px;letter-spacing:4px;color:var(--ink-3);margin:10px 0 0}
+  .letter{
+    padding:34px 26px 30px;background:rgba(255,255,255,.72);
+    border:1px solid var(--line);border-radius:2px;position:relative;
+    box-shadow:0 26px 50px -40px rgba(59,52,48,.5);text-align:left;
+  }
+  .letter:before{content:"";position:absolute;inset:11px;border:1px solid rgba(59,52,48,.055);pointer-events:none}
+  .letter p{font-family:var(--hand);font-size:clamp(15px,4.25vw,17px);line-height:2.05;color:var(--ink);margin:0 0 .85em;letter-spacing:.3px;text-align:justify}
+  .letter p.small{font-size:16px;color:var(--ink-2)}
+  .letter .sign{text-align:right;margin:26px 0 0;font-size:16px}
+
+  /* ================= 照片墙 ================= */
+  .wall{max-width:760px;margin:0 auto;padding:24px 20px 50px;text-align:center}
+  .wall-title{font-family:var(--hand);font-size:clamp(20px,5.4vw,24px);letter-spacing:2px;margin:0 0 8px;font-weight:400}
+  .wall-sub{font-size:11.5px;letter-spacing:1.5px;color:var(--ink-3);margin:0 0 22px}
+  .wall-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .wall-grid .shot{padding:5px 5px 5px;transform:rotate(-1deg)}
+  .wall-grid .shot:nth-child(2n){transform:rotate(1.1deg)}
+  .wall-grid .shot:nth-child(3n){transform:rotate(-.5deg)}
+  .wall-grid .shot img{aspect-ratio:1/1;object-fit:cover}
+  .wall-note{font-size:10.5px;letter-spacing:2px;color:var(--ink-3);margin:20px 0 0}
+  @media(min-width:760px){
+    .wall{padding:34px 40px 60px}
+    .wall-grid{grid-template-columns:repeat(3,1fr);gap:12px}
+  }
+
+  /* ================= 结尾 ================= */
+  .finale{
+    min-height:86vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:60px 26px 100px;
+  }
+  .heart-btn{width:62px;height:62px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-bottom:24px;animation:beat 2.6s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.12)}24%{transform:scale(1)}36%{transform:scale(1.08)}}
+  .finale-q{font-family:var(--hand);font-size:17px;color:var(--ink-2);letter-spacing:2px;margin:0}
+  .gate{max-height:0;opacity:0;overflow:hidden;transition:max-height 1.8s ease, opacity 1.4s ease .2s;width:100%}
+  .gate.open{max-height:12000px;opacity:1}
+  .gate-word{
+    font-family:var(--hand);font-size:clamp(21px,6vw,28px);letter-spacing:3px;
+    color:var(--ink);margin:34px 0 6px;
+  }
+  .finale-date{font-size:10px;letter-spacing:4px;color:var(--ink-3);margin:34px 0 0}
+  footer{text-align:center;padding:0 20px 44px;font-size:9.5px;letter-spacing:3px;color:var(--ink-3)}
+
+  /* ================= 大图 ================= */
+  #lb{position:fixed;inset:0;z-index:200;background:rgba(26,22,20,.95);display:none;align-items:center;justify-content:center;padding:16px}
+  #lb.on{display:flex}
+  #lb img{max-width:100%;max-height:88vh;object-fit:contain}
+  #lb .close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:15px;color:#fff;font-size:26px;line-height:1;background:none;border:none;opacity:.8}
+  #lb .cap{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-family:var(--hand);font-size:13px;color:rgba(255,255,255,.72);letter-spacing:1px}
+
+  /* 提示 */
+  #toast{
+    position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+    z-index:80;background:rgba(59,52,48,.86);color:#fff;font-size:12px;letter-spacing:1px;
+    padding:9px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:all .6s ease;
+  }
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media(min-width:760px){
+    .timeline{padding-left:40px;padding-right:40px}
+    .timeline:before{left:51px}
+    .node{padding-left:48px}
+    .node-dot{left:24px}
+    .node-big .node-dot{left:22.5px}
+    .card{padding:26px 26px 28px}
+    .strip-x{margin-left:-26px;margin-right:-26px;padding-left:26px;padding-right:26px}
+    .strip-x .vid{flex:0 0 34%}
+  }
+</style>
+</head>
+<body class="locked">
+
+<!-- ================= 密码门 ================= -->
+<div id="lock">
+  <div class="lock-inner">
+    <div class="lock-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#3B3430" stroke-width="1.2" stroke-linecap="round">
+        <rect x="5" y="10.5" width="14" height="9.5" rx="1"/>
+        <path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9"/>
+      </svg>
+    </div>
+    <h1 class="lock-title">写给小宝</h1>
+    <p class="lock-sub">输入我们的日子</p>
+    <div class="dots" id="dots"><i class="dot-key"></i><i class="dot-key"></i><i class="dot-key"></i><i class="dot-key"></i></div>
+    <div class="lock-hint" id="hint">四位数字</div>
+    <div class="keys" id="keys">
+      <button class="kbtn" data-k="1">1</button><button class="kbtn" data-k="2">2</button><button class="kbtn" data-k="3">3</button>
+      <button class="kbtn" data-k="4">4</button><button class="kbtn" data-k="5">5</button><button class="kbtn" data-k="6">6</button>
+      <button class="kbtn" data-k="7">7</button><button class="kbtn" data-k="8">8</button><button class="kbtn" data-k="9">9</button>
+      <button class="kbtn blank"></button><button class="kbtn" data-k="0">0</button><button class="kbtn del" data-k="del">删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="grain"></div>
+<div id="petals"></div>
+
+<!-- ================= 月份轨 ================= -->
+<div class="rail" id="rail">
+  <div class="rail-bar"><i id="railFill"></i></div>
+  <div class="rail-months" id="railMonths">
+    <b class="yr">25</b>
+    <b data-m="2025-09">9</b><b data-m="2025-10">10</b><b data-m="2025-11">11</b><b data-m="2025-12">12</b>
+    <b class="yr">26</b>
+    <b data-m="2026-01">1</b><b data-m="2026-02">2</b><b data-m="2026-03">3</b><b data-m="2026-04">4</b>
+    <b data-m="2026-05">5</b><b data-m="2026-06">6</b><b data-m="2026-07">7</b><b data-m="2026-08">8</b>
+    <b data-m="2026-09">9</b><b data-m="2026-10">10</b><b data-m="2026-11">11</b><b data-m="2026-12">12</b>
+  </div>
+</div>
+
+<button id="bgmBtn" aria-label="背景音乐">
+  <svg class="note" viewBox="0 0 24 24" fill="none" stroke="#3B3430" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/>
+  </svg>
+  <svg class="wave" viewBox="0 0 24 24" fill="none" stroke="#C97F8A" stroke-width="1.4" stroke-linecap="round">
+    <path d="M5 10v4M9 7v10M13 9v6M17 11v2"/>
+  </svg>
+</button>
+
+<div id="toast">已为你放一首钢琴曲</div>
+
+<main id="main">
+
+  <!-- ================= 首屏 ================= -->
+  <section class="hero">
+    <div class="hero-line"></div>
+    <p class="hero-eyebrow">TO 小宝</p>
+    <h1 class="hero-name">我们的一年</h1>
+    <p class="hero-sub">2025.12.08 — 2026.12.08</p>
+    <div class="days-wrap">
+      <span class="days-num" id="daysNum">365</span>
+      <span class="days-unit">天</span>
+    </div>
+    <p class="hero-date">从那个亭子，到现在</p>
+    <p class="hero-today" id="heroToday">今天，刚好一周年</p>
+    <div class="scroll-cue"><span>往下滑</span><i></i></div>
+  </section>
+
+  <!-- ================= 序 ================= -->
+  <section class="section intro reveal">
+    <p class="lead">一年不长，但我记得每一段。</p>
+    <p>
+      这一页是按月份排的。<br>
+      从去年九月的那节课，一直排到这个十二月。<br>
+      每一段里有几张照片，还有一段我那时候写下的话。
+    </p>
+    <p class="faint">四十七张照片 · 十段视频 · 一首钢琴曲</p>
+  </section>
+
+  <div class="divider"><span></span><em>❀</em><span></span></div>
+
+  <!-- ================= 时间线 ================= -->
+  <div class="timeline" id="timeline">
+
+    <!-- 1 -->
+    <section class="node node-plain reveal" data-month="2025-09">
+      <i class="node-dot"></i>
+      <div class="when"><span>2025</span><b>九月</b></div>
+      <div class="card">
+        <h3>第一句话</h3>
+        <p>
+          我们是在一门叫「创新创业技能实操」的课上认识的。<br>
+          那几周我一直很刻意地找机会跟你说话——问作业、借个东西、
+          随便聊两句，其实就是想多跟你说一句话。
+        </p>
+        <p>也是在那门课上，我知道了平时你喜欢玩什么游戏。</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="node reveal" data-month="2025-10">
+      <i class="node-dot"></i>
+      <div class="when"><span>2025</span><b>十月 · 十一月</b></div>
+      <div class="card">
+        <h3>找个借口约你出来</h3>
+        <p>
+          那两个月，我总在找借口约你出来。<br>
+          最常用的那个是「三缺一，来打麻将吧」——
+          其实就是想见你，别的都是顺带的。
+        </p>
+        <p>平时见不到的时候，我们就在游戏里一起玩。</p>
+        <div class="shots two">
+          <figure class="shot"><img src="assets/img/n01.webp" alt="还没在一起时被偷拍的背影" loading="lazy"><figcaption>还不敢并排走，被朋友从后面偷拍</figcaption></figure>
+          <figure class="shot"><img src="assets/img/w02.webp" alt="" loading="lazy"><figcaption>后来天天一起吃</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="node node-big reveal" data-month="2025-12">
+      <i class="node-dot"></i>
+      <div class="when"><span>2025</span><b>十二月八日</b></div>
+      <div class="card">
+        <h3>陈小茹，我喜欢你</h3>
+        <p>
+          学校公园的那个亭子。<br>
+          我把手机密码给了你，你坐在我腿上，
+          一直问我：「你要叫我什么呀？」
+        </p>
+        <p>
+          我憋了半天，脑子一片空白，
+          最后很笨地说了一句——<span class="accent">「陈小茹，我喜欢你。」</span>
+        </p>
+        <p>然后你就答应了。那天晚上我怎么睡着的，我到现在都想不起来。</p>
+        <div class="shots three">
+          <figure class="shot"><img src="assets/img/c2_1.webp" alt="" loading="lazy"><figcaption>那束花</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c2_2.webp" alt="" loading="lazy"><figcaption>长椅</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c2_3.webp" alt="" loading="lazy"><figcaption>手心全是汗</figcaption></figure>
+        </div>
+        <blockquote class="note">
+          <span class="note-tag">2026.01.08 · 在一起一个月时写的</span>
+          <p>当时脑子里一片空白，生怕宝宝会拒绝，但是在善解人意的宝宝的引导下，我有些害羞又笨拙的说出了：陈小茹，我喜欢你！</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="node reveal" data-month="2025-12">
+      <i class="node-dot"></i>
+      <div class="when"><span>2025</span><b>十二月</b></div>
+      <div class="card">
+        <h3>你的专属拎包小弟</h3>
+        <p>
+          从第二天起，我每天陪你去上课，你的包归我拎。<br>
+          快下课的时候我就躲在路的那一边，偷偷跟着你，
+          再突然冒出来吓你一跳。
+        </p>
+        <p>
+          你插着腰、跺着脚、皱着眉喊我全名：<br>
+          <span class="accent">「董毅，你完蛋了！」</span>
+        </p>
+        <figure class="vid">
+          <video src="assets/video/v11.mp4" preload="metadata" playsinline controls webkit-playsinline></video>
+          <figcaption>约会完回学校，被同学当场抓到</figcaption>
+        </figure>
+        <blockquote class="note">
+          <span class="note-tag">那天晚上写的</span>
+          <p>小宝有点笨笨的，都没发现我。小宝生气的样子真的好可爱啊，不是那种超级大的气，是有一点点生气的样子。</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="node reveal" data-month="2025-12">
+      <i class="node-dot"></i>
+      <div class="when"><span>2025</span><b>十二月二十日</b></div>
+      <div class="card">
+        <h3>第一次异地，八天</h3>
+        <p>
+          我要去新加坡和马来西亚，走之前那晚，
+          我们在公园抱了很久，你哭得很伤心。
+        </p>
+        <p>
+          第二天你在电话里说，宿舍要一个人住了，泣不成声。<br>
+          我这边是热带的太阳，你那边是一个人。
+          我把原来说好的半个月，压成了八天。
+        </p>
+        <p>
+          那八天，我每离开一天，就买一个小礼物。<br>
+          圣诞节晚上没能在你身边，这是这一年里我最早的一次愧疚。
+        </p>
+        <blockquote class="note">
+          <span class="note-tag">2026.01.08 · 写给你的</span>
+          <p>圣诞节晚上没有陪在小宝身边，感觉非常非常的愧疚。我想着每天都要买个小礼物送给宝宝，这样也许能表达我对小宝的牵挂。</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="node reveal" data-month="2026-01">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>一月一日</b></div>
+      <div class="card">
+        <h3>2026，我们</h3>
+        <p>
+          元旦又短暂分开了几天，每天视频。<br>
+          回来那天晚上，路灯把我们的影子拉得很长，
+          叠在一起刚好是一个「2026」。
+        </p>
+        <div class="shots two">
+          <figure class="shot"><img src="assets/img/n02.webp" alt="" loading="lazy"><figcaption>2026</figcaption></figure>
+          <figure class="shot"><img src="assets/img/n03.webp" alt="" loading="lazy"><figcaption>比个耶</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="node reveal" data-month="2026-01">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>一月八日</b></div>
+      <div class="card">
+        <h3>一个月也要点蜡烛</h3>
+        <p>
+          你说一个月也要庆祝。<br>
+          蛋糕上趴着一只小熊，蜡烛插得歪歪的。
+          我们挤在镜头前自拍，你说「一个月也很重要啊」。
+        </p>
+        <p>那天我第一次觉得，跟你在一起，平常日子会自己变成节日。</p>
+        <div class="shots one">
+          <figure class="shot"><img src="assets/img/c3_1.webp" alt="" loading="lazy"><figcaption>小熊蛋糕</figcaption></figure>
+        </div>
+        <blockquote class="note">
+          <span class="note-tag">2026.01.08 · 一个月</span>
+          <p>这个月是我出生以来最快乐的一段时间了。我希望我们还能有下一个月、下一个季度、下一年，以后的每一年。</p>
+        </blockquote>
+        <div class="strip-x">
+          <figure class="vid"><video src="assets/video/v01.mp4" preload="metadata" playsinline controls webkit-playsinline></video><figcaption>东北烤肉</figcaption></figure>
+          <figure class="vid"><video src="assets/video/v03.mp4" preload="metadata" playsinline controls webkit-playsinline></video><figcaption>名鹭牛肉自助火锅</figcaption></figure>
+          <figure class="vid"><video src="assets/video/v04.mp4" preload="metadata" playsinline controls webkit-playsinline></video><figcaption>家常小厨</figcaption></figure>
+          <figure class="vid"><video src="assets/video/v05.mp4" preload="metadata" playsinline controls webkit-playsinline></video><figcaption>寿司郎</figcaption></figure>
+          <figure class="vid"><video src="assets/video/v06.mp4" preload="metadata" playsinline controls webkit-playsinline></video><figcaption>小大董烤鸭</figcaption></figure>
+          <figure class="vid"><video src="assets/video/v07.mp4" preload="metadata" playsinline controls webkit-playsinline></video><figcaption>朱富贵</figcaption></figure>
+          <figure class="vid"><video src="assets/video/v08.mp4" preload="metadata" playsinline controls webkit-playsinline></video><figcaption>洪溪社</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="node reveal" data-month="2026-01">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>一月 · 潮州</b></div>
+      <div class="card">
+        <h3>第二次出远门</h3>
+        <p>
+          海鲜砂锅粥、乐口福的牛肉炒条、古城里一路的腐乳鸡翅和咸水粿，
+          最后还有卤鹅。吃到后面，我们俩都在吃健胃消食片。
+        </p>
+        <p>
+          那天最开心的事，其实很小——<br>
+          你愿意和我喝同一杯奶茶了。
+        </p>
+        <div class="shots two">
+          <figure class="shot"><img src="assets/img/c7_5.webp" alt="" loading="lazy"><figcaption>古城</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c7_6.webp" alt="" loading="lazy"><figcaption>那天</figcaption></figure>
+        </div>
+        <blockquote class="note">
+          <span class="note-tag">一月 · 潮州回来写的</span>
+          <p>最最最让我高兴的是宝宝愿意和我喝同一杯奶茶了！！！感觉我们之间又进了一步。</p>
+        </blockquote>
+        <figure class="vid">
+          <video src="assets/video/v10.mp4" preload="metadata" playsinline controls webkit-playsinline></video>
+          <figcaption>潮州</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="node reveal" data-month="2026-01">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>一月二十四日</b></div>
+      <div class="card">
+        <h3>厦门北站</h3>
+        <p>
+          你要回家过年，我要回去帮家里干活。<br>
+          那天你拎着两个大行李箱走进检票口，
+          我站在外面一直看，看到看不见了才转身。
+        </p>
+        <p>高铁上我一边给你写小作文，一边掉眼泪。</p>
+        <p>你留给我的东西，我一件一件摆好才敢走：</p>
+        <ul class="gifts">
+          <li><b>香囊</b><span>那天我跑完 30 公里，回来看到你亲手做的</span></li>
+          <li><b>小猫</b><span>有你的香水味，你说味道淡了，我就可以去找你</span></li>
+          <li><b>蛋白粉</b><span>我考试前一天，你送的</span></li>
+          <li><b>抱抱熊</b><span>按一下会说 I love you</span></li>
+          <li><b>围巾</b><span>我哭了好久，你才给我的</span></li>
+          <li><b>照片</b><span>你留了好多张，我都收好了</span></li>
+        </ul>
+        <blockquote class="note">
+          <span class="note-tag">2026.01.24 · 厦门北站</span>
+          <p>让我感觉最难受的不是因为分别，而是因为不知道下次什么时候才能见面。我站在检票口，一直看着宝宝往里面走，一直到看不见才舍得转身离开。</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="node reveal" data-month="2026-02">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>二月 · 情人节与除夕</b></div>
+      <div class="card">
+        <h3>隔着一千多公里的第一个情人节</h3>
+        <p>
+          你在新疆，晕车；我在家里帮忙，忙到很晚。<br>
+          礼物是我提前准备好的，视频里你眼睛都亮了。
+        </p>
+        <p>两天后除夕，你给我发了个红包，说「新年快乐，我的」。</p>
+        <div class="shots one">
+          <figure class="shot"><img src="assets/img/w12.webp" alt="" loading="lazy"><figcaption>影子</figcaption></figure>
+        </div>
+        <blockquote class="note">
+          <span class="note-tag">2026.01.31 · 异地第一周</span>
+          <p>异地对恋真的痛苦，想见的人见不到，想抱的人抱不到。每天睡不着的时候，就喜欢抱着宝宝的围巾，有点疯狂地嗅着上面的味道，这样能让我安心很多。</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="node node-big reveal" data-month="2026-02">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>二月二十六日 · 江西</b></div>
+      <div class="card">
+        <h3>四天三晚，捏了一对杯子</h3>
+        <p>
+          大年初九出发。这是第一次，我们一起坐那么久的车去那么远的地方。
+        </p>
+        <p>
+          做陶瓷的时候，你嫌我笨，不让我上手画，
+          我就坐在旁边看你画那个苹果盘子。
+          江西菜太辣，你只能拿清水涮牛肉吃。
+        </p>
+        <p>
+          陶阳新村那天下雨，我们撑一把伞逛来逛去，
+          鞋子全湿了，最后还是淘到了小花瓶——
+          还有一对情侣杯。
+        </p>
+        <div class="shots two">
+          <figure class="shot"><img src="assets/img/c6_1.webp" alt="" loading="lazy"><figcaption>灯亮起来</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c6_2.webp" alt="" loading="lazy"><figcaption>亭子</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c6_3.webp" alt="" loading="lazy"><figcaption>抱一下</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c6_4.webp" alt="" loading="lazy"><figcaption>小吃</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c6_5.webp" alt="" loading="lazy"><figcaption>那晚的灯</figcaption></figure>
+        </div>
+        <figure class="vid">
+          <video src="assets/video/v09.mp4" preload="metadata" playsinline controls webkit-playsinline></video>
+          <figcaption>江西</figcaption>
+        </figure>
+        <blockquote class="note">
+          <span class="note-tag">2026.03.02 · 旅行结束</span>
+          <p>虽然天气不好，虽然很冷，虽然我的鞋子都湿透了，但是我们还是淘到了一些好看的小花还有小花瓶。最重要的是我还和小宝买了一个情侣杯！</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="node reveal" data-month="2026-03">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>三月十八日 · 一百天</b></div>
+      <div class="card">
+        <h3>一百天，一顿很漂亮的饭</h3>
+        <p>
+          一百天。我们特意找了一家很好看的餐厅，
+          拍了很多照片，吃了小蛋糕，然后去 KTV。
+        </p>
+        <p>
+          第一次去 KTV 我只敢听你唱，第二次敢跟着哼，
+          这一次我终于拿起麦克风了。唱得不好听，你还是给我鼓掌。
+        </p>
+        <blockquote class="note">
+          <span class="note-tag">2026.03.18 · 一百天</span>
+          <p>之前抖音天天刷到说热恋期就三个月，但是这几个个月过来，我对小宝的爱一点都没有减少，一点都没有平淡的感觉。</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="node reveal" data-month="2026-03">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>三月十九日 · 汕头</b></div>
+      <div class="card">
+        <h3>一天，吃了八顿</h3>
+        <p>
+          一百天的第二天一早，我们去了汕头。<br>
+          卤水火锅、三角粿、反沙咸蛋黄、一杯潮茶，
+          最后是我心心念念的潮汕牛肉火锅。
+        </p>
+        <p>
+          我们在「汕头」两个字下面拍了照，
+          一人一辆粉色的摩托车样子的共享电动车，在老街上开。
+          那天我几乎没看手机。
+        </p>
+        <div class="shots two">
+          <figure class="shot"><img src="assets/img/c7_2.webp" alt="" loading="lazy"><figcaption>汕头</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c7_3.webp" alt="" loading="lazy"><figcaption>粉色小摩托</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c7_1.webp" alt="" loading="lazy"><figcaption>高铁上</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c7_4.webp" alt="" loading="lazy"><figcaption>回去的路上</figcaption></figure>
+        </div>
+        <blockquote class="note">
+          <span class="note-tag">2026.03.19 · 汕头一日</span>
+          <p>至少我对那只牛是非常非常的满意了。只能说牛肉火锅在潮汕吃，就是跟其他地方不一样。</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 14 -->
+    <section class="node reveal" data-month="2026-04">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>四月 · 五月</b></div>
+      <div class="card">
+        <h3>论文、烤肉，和一场要来的分别</h3>
+        <p>
+          四月开始写论文。一百三十四天的时候，
+          我们去户外烤肉，你负责吃，我负责烤。
+        </p>
+        <p>
+          五月毕设收尾，我开始投简历。<br>
+          我们都知道，学生时代快结束了。
+          那段时间我们说得最多的一句话是「以后怎么办」。
+        </p>
+        <div class="shots two">
+          <figure class="shot"><img src="assets/img/w15.webp" alt="" loading="lazy"><figcaption>海边</figcaption></figure>
+          <figure class="shot"><img src="assets/img/w03.webp" alt="" loading="lazy"><figcaption>风很大</figcaption></figure>
+        </div>
+        <blockquote class="note">
+          <span class="note-tag">2026 年 · 两百天前写的</span>
+          <p>毕业并不会让我感觉到痛苦，而是异地或者说是对未来的不确定，让我感觉到不安。我已经习惯了小宝在身边。</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 15 -->
+    <section class="node reveal" data-month="2026-06">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>六月二日</b></div>
+      <div class="card">
+        <h3>我上班，你备考</h3>
+        <p>
+          六月二号入职。我每天早出晚归，你在图书馆看书。<br>
+          视频经常只说得上两句就挂了，
+          我脾气也变得不好，我们吵过好几次。
+        </p>
+        <p>
+          那段时间我总觉得自己在往前跑，
+          却把你一个人落在了原地。
+          后来我才知道，你也会累，也需要有人在。
+        </p>
+        <blockquote class="note">
+          <span class="note-tag">2026.06 · 上班以后写的</span>
+          <p>最近因为工作的原因陪小宝的时间变少了很多，有的时侯和小宝视频的时侯都没能打起 100% 的精神，我真的感觉对小宝亏欠了好多。</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 16 -->
+    <section class="node node-big reveal" data-month="2026-06">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>六月十八日</b></div>
+      <div class="card">
+        <h3>学士服，和我二十二岁的生日</h3>
+        <p>
+          毕业典礼，也是我的生日。我们穿着一样的学士服，
+          你在黑板上画画，我在旁边捣乱；
+          花架下面你捧着花，我举着手机一直按。
+        </p>
+        <p>
+          你送了我一整本手绘的册子，一页一页画着我们，
+          旁边还贴着照片。我翻得很慢，因为每一页都想多看一会儿。
+        </p>
+        <p>那天之后，校园恋爱结束了，异地恋开始了。</p>
+        <div class="shots two">
+          <figure class="shot"><img src="assets/img/c4_3.webp" alt="" loading="lazy"><figcaption>花架下</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c4_1.webp" alt="" loading="lazy"><figcaption>黑板</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c4_2.webp" alt="" loading="lazy"><figcaption>那天阳光很好</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c4_4.webp" alt="" loading="lazy"><figcaption>走出校门</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c4_5.webp" alt="" loading="lazy"><figcaption>教室</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c4_6.webp" alt="" loading="lazy"><figcaption>花架</figcaption></figure>
+        </div>
+        <div class="shots three">
+          <figure class="shot"><img src="assets/img/c5_1.webp" alt="" loading="lazy"><figcaption>册子</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c5_2.webp" alt="" loading="lazy"><figcaption>你</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c5_3.webp" alt="" loading="lazy"><figcaption>一页一页</figcaption></figure>
+        </div>
+        <blockquote class="note">
+          <span class="note-tag">二零二六年 · 生日</span>
+          <p>那是我收到过最重的一份礼物，明明它拿在手里那么轻。</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 17 -->
+    <section class="node reveal" data-month="2026-08">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>七月 · 八月</b></div>
+      <div class="card">
+        <h3>一周见一次</h3>
+        <p>
+          你每周来厦门，或者我过去。<br>
+          周五晚上的高铁，周日晚上回去。
+          我们把两天过得很满：吃饭、海边、散步、拍影子。
+        </p>
+        <p>
+          分开的时候你已经不哭了，
+          只是一直说「下周见」。
+          我们都知道，这句话是这一周全部的底气。
+        </p>
+        <div class="shots two">
+          <figure class="shot"><img src="assets/img/n05.webp" alt="" loading="lazy"><figcaption>12.12.25</figcaption></figure>
+          <figure class="shot"><img src="assets/img/w05.webp" alt="" loading="lazy"><figcaption>一杯奶茶</figcaption></figure>
+          <figure class="shot"><img src="assets/img/w06.webp" alt="" loading="lazy"><figcaption>一起</figcaption></figure>
+          <figure class="shot"><img src="assets/img/w16.webp" alt="" loading="lazy"><figcaption>靠着</figcaption></figure>
+        </div>
+        <blockquote class="note">
+          <span class="note-tag">2026.09 · 写在你生日</span>
+          <p>异地恋的时候，我们一样也过得很幸福，我们比别人多打了太多太多的视频，甚至都不像异地恋，小宝每周都来找我。</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 18 -->
+    <section class="node reveal" data-month="2026-09">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>九月</b></div>
+      <div class="card">
+        <h3>小宝生日快乐</h3>
+        <p>
+          九月，你生日。<br>
+          那天我没能真的坐在你旁边，只能隔着屏幕看你吹蜡烛。
+        </p>
+        <p>
+          你说这一年你变了，我说没有，
+          你只是越来越像你自己了。
+        </p>
+        <blockquote class="note">
+          <span class="note-tag">二零二六年 · 你的生日</span>
+          <p>从去年的 9 月份认识起，到现在也差不多要一年时间啦。这期间我看着小宝的成长，我们从一开始我的畏畏缩缩，到后面真正的主动出击。</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 19 -->
+    <section class="node reveal" data-month="2026-10">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>九月 · 十月</b></div>
+      <div class="card">
+        <h3>想走，又不敢走</h3>
+        <p>
+          工作越来越不顺心。我每天在通勤路上想要不要跳槽，
+          回到出租屋又觉得，算了吧，先这样。
+        </p>
+        <p>
+          那段时间我很丧，同一件事翻来覆去地讲，
+          你没有一次嫌我烦。你只说：<span class="accent">「去试吧，不行还有我。」</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- 20 -->
+    <section class="node reveal" data-month="2026-11">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>十一月九日</b></div>
+      <div class="card">
+        <h3>新公司，第一天</h3>
+        <p>
+          我投了一个多月，面了很多家，被拒了很多次。<br>
+          十一月九号，入职。
+        </p>
+        <p>
+          新工作每天通勤来回两个小时。
+          早上七点的地铁，晚上八点的公交，
+          我戴着耳机，想到周末能见到你，就不觉得累。
+        </p>
+        <blockquote class="note">
+          <span class="note-tag">二零二六年 · 决定换工作的时候</span>
+          <p>我想好好打拼一下了。只有我自己的能力和工资上去了，小宝才更会有机会和我一直一直在一起。</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 21 -->
+    <section class="node node-big reveal" data-month="2026-12">
+      <i class="node-dot"></i>
+      <div class="when"><span>2026</span><b>十二月 · 现在</b></div>
+      <div class="card">
+        <h3>现在，和以后</h3>
+        <p>
+          你在云霄，我在厦门。<br>
+          我们还是没有住在同一座城市，
+          但比起去年冬天，我已经不怕了。
+        </p>
+        <p>
+          十二月六号，我们提前两天吃了那顿饭。
+          你捧着小蛋糕，笑得眼睛都弯了，
+          我一边拍一边想：一年怎么这么快。
+        </p>
+        <div class="shots three">
+          <figure class="shot"><img src="assets/img/c8_1.webp" alt="" loading="lazy"><figcaption>一周年</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c8_2.webp" alt="" loading="lazy"><figcaption>蛋糕</figcaption></figure>
+          <figure class="shot"><img src="assets/img/c8_3.webp" alt="" loading="lazy"><figcaption>我们</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ================= 照片墙 ================= -->
+  <section class="wall reveal">
+    <p class="wall-title">还有很多这样的日子</p>
+    <p class="wall-sub">没有特别的事，就是我们在场的每一天</p>
+    <div class="wall-grid">
+      <figure class="shot"><img src="assets/img/n04.webp" alt="" loading="lazy"></figure>
+      <figure class="shot"><img src="assets/img/w01.webp" alt="" loading="lazy"></figure>
+      <figure class="shot"><img src="assets/img/w04.webp" alt="" loading="lazy"></figure>
+      <figure class="shot"><img src="assets/img/w07.webp" alt="" loading="lazy"></figure>
+      <figure class="shot"><img src="assets/img/w08.webp" alt="" loading="lazy"></figure>
+      <figure class="shot"><img src="assets/img/w10.webp" alt="" loading="lazy"></figure>
+      <figure class="shot"><img src="assets/img/w11.webp" alt="" loading="lazy"></figure>
+      <figure class="shot"><img src="assets/img/w13.webp" alt="" loading="lazy"></figure>
+      <figure class="shot"><img src="assets/img/w14.webp" alt="" loading="lazy"></figure>
+    </div>
+    <p class="wall-note">点开可以看大图</p>
+  </section>
+
+  <!-- ================= 结尾 · 点开才有信 ================= -->
+  <section class="finale">
+    <button class="heart-btn" id="heartBtn" aria-label="点一下">
+      <svg viewBox="0 0 24 24" fill="#E6AFB4" width="50" height="50">
+        <path d="M12 20.5s-7.5-4.6-7.5-9.6A4.4 4.4 0 0 1 12 8.2a4.4 4.4 0 0 1 7.5 2.7c0 5-7.5 9.6-7.5 9.6z"/>
+      </svg>
+    </button>
+    <p class="finale-q">点一下它</p>
+
+    <div class="gate" id="gate">
+      <p class="gate-word">以后，也请多指教。</p>
+
+      <div class="letter-wrap">
+        <div class="letter-head">
+          <p class="t">给小宝的一封信</p>
+          <p class="s">A LETTER FOR XIAOBAO</p>
+        </div>
+        <div class="letter">
+          <p>在给小宝写这封信的时候，是我们在一起的第三百六十四天晚上，刚刚给小宝制作了一个简单的、但是觉得很有意义的一个小网页。这上面记录着我们从九月认识以来的一些点点滴滴的小事情，还有一些小小的离别和争吵，这些都让我们更加爱对方，走到了现在。</p>
+          <p>明天就是我们的一周年喽。这两天在做网页的时候，我不断翻着我们之间的聊天记录，还有之前的各种照片，一遍又一遍地回想我们之间各种甜蜜的、开心的瞬间，真的好幸福呀！</p>
+          <p>还记得我们第一次，也就是我们正式认识的时候，就是在那个课上。那时候我的眼睛总是控制不住飘向你那个方向，比平时上课积极了一百倍，当了个小组长，就是为了能够更多地去小宝那边；和别人说话也只是为了在小宝面前显摆一下，显得我好像很厉害。所做的一切都是为了吸引小宝的注意。还记得那个时候小宝化妆化得非常美。</p>
+          <p>从那之后我就知道小宝喜欢打麻将、会玩金铲铲。于是我就赶紧把那个游戏下载回来，然后再之后一直一直找小宝一起玩游戏。中间也有很多矛盾，还有一些讨厌的人会来影响我们之间的关系，但这些都是小插曲。刚刚看了一遍我们暧昧的时候那些文字，都感觉好甜。</p>
+          <p>后面小宝答应了我的追求，我们一起去了漳州。那是我们第一次真正地出去约会。还记得前几天问说我们什么时候算真正的第一次约会啊？但是今天我回想了一下，看了好多的记录，我觉得这次应该是我们第一次真正的约会。就感觉那一天空气都是甜的。</p>
+          <p>我一直想给小宝当拎包小弟，但是小宝都不愿意，到后面我软磨硬泡之下才同意让我拎包。我还展示我超级无敌大胃王，我们那一天吃了很多好吃的，都是小宝带我去吃的。我都记得那个鸡蛋汉堡，记得那天的卤鹅。从那之后，我们之间的关系就好像更近了一大步。</p>
+          <p>再之后就是小宝开始要准备去上课了。小宝第一次去那边试听的时候，还是我陪小宝去的呢。还记得那个老师当时问小宝说这位是谁，是你男朋友吗？小宝说还不是呢！然后那个老师都笑得很奇怪，就是有一种姨母笑的感觉。然后那天晚上小宝就带我去吃了好吃的菌菇火锅。从那之后我感觉我们的关系一直在快速地升温，暧昧期也终于要进入下一个阶段：热恋期！</p>
+          <p>在小宝上课后的一周内，我就跟小宝表白了。第一次表白的时候很失败，没有准备好鲜花，没有准备好小宝想要的仪式感和惊喜，只剩下惊吓了。但是小宝宽宏大量，让我第二天接着陪小宝去上课，也是给了我继续追求和鼓起勇气的机会。然后在我终于准备好后，我正式在学校公园的亭子里向小宝表白了！那天晚上小宝第一次坐在我怀里，被我抱着，一直追问我说你该叫我什么、你以后叫我什么。我总是不好意思开口，直到最后才叫小宝。</p>
+          <p>之后就是每天陪小宝去上课的日子。那段时间我们过得无忧无虑，非常的幸福，每天就是黏在一起。时间过得真的很快，那段时间我们中午吃好吃的，晚上也吃好吃的，甚至回到学校后还会去散散步。</p>
+          <p>转眼时间到了十二月底，我出去玩了。现在回想起来真的是一个很难忘的旅行。旅行的过程很有意思，每天给小宝精心准备礼物也很好玩，但是小宝在这期间非常的不开心，得知自己将要孤独一个人，让我在外面玩的心也悬起来了，根本就没法静下心来。于是我加多了和小宝的视频聊天，想要多陪陪小宝，让小宝不要一直沉浸在这种不开心的心情。旅游结束之后也是尽可能地不断缩短回学校的时间来陪小宝。</p>
+          <p>在得知小宝之后将会是一个人的时候，我也放弃了其他一切事情，尽最大努力争取了，一直待在学校，陪着小宝一起。那段时间我们真的好幸福，每天上课，每天一起回学校，每天一起吃饭，而且只有我们两个人，宿舍没有其他人会打扰我们。为了能够让小宝摆脱这种一个人害怕的孤独感，我们很经常视频到三更半夜都不挂，还经常看着小宝睡觉、哄小宝睡觉。第二天起来也是第一时间给小宝早安，然后我们就一起去上课，到了晚上也很迟很迟才分开，经常是回来之后视频就又续上了，几乎二十四小时都不断。</p>
+          <p>再到后面，学校不让住了，实在没有办法，我被迫回家帮忙家里干活，小宝还要一个人在厦门坚持。也就是一月二十四号那天，我还记得那天在高铁站上，小宝哭了，我也忍不住眼泪在眼睛里面打转。坐在高铁上的时候，我才记得那个时候听的是邓紫棋的那首歌，叫啥来着？就记得爱能克服远距离。就这样在高铁上一边哭一边给小宝写小作文，一边期待着下一次能见面，但是真的是非常的绝望，因为不知道下一次见面要过多长时间。</p>
+          <p>小宝当时也是非常难过，而且小宝这次回家也不是常待在家，待了一个周末之后又来到厦门了，好在这次有人能陪小宝一起住酒店上课，让小宝又坚持了一段时间。</p>
+          <p>在这之后我们都忙起来了，家里面逢年过节事情太多了，几乎没有很多时间能够好好地陪小宝，二十四小时连轴转，身体都快吃不消了。小宝那段时间也终于上完了课，可以出去好好放松放松了，于是小宝去了新疆旅游。我都好羡慕呀，当时好想好想和小宝一起去，可是真的没有办法。</p>
+          <p>在那段时间我还是经常吃醋，吃醋小宝和别的男生那么亲密，吃醋小宝和别的男生在酒店喝酒。那段时间也是我们吵架最多的时间，说话的时间最少、视频时间最少，压抑的情绪无处释放，想念的信号一直都达不到对方手上，就会一直在吵架。我们有很多的矛盾、很多的不理解、很多的不开心，在当时都是因为没有办法接触到对方而引起的。</p>
+          <p>我们都在不断地调节自己，不断地把自己更好的情绪给对方，不断地去解决问题。终于在二月底的时候小宝带来一个好消息：我们可以一起出发去旅行啦！这是我第一次和小宝出远门旅行。小宝做了很多的旅游攻略，而我只需要负责照顾好小宝就好。</p>
+          <p>那几天真的好幸福。在高铁上我看到小宝的时候都快认不出来了，没想到过了一个寒假，小宝变美了一百倍！在车上的时候，一开始我们还有一点点的拘谨，但是没多久我们就抱在一起了，真的太想念小宝了，每当靠近小宝的时候，我的心里面都不由自主地会变软了很多。旅游的那几天，真的是我们非常开心的日子。</p>
+          <p>在旅游完后，我们又要短暂地分别，但是这次我们还是很难过，因为我们不知道还要多久能见面，只是说尽快尽快。在麦当劳分开的时候，小宝又哭了。但是我没有哭，因为我知道我们很快就会再见面，我马上就会回到学校了，虽然小宝可能不会这么快回来，但是我会先回来。</p>
+          <p>回来做好准备的这段时间也很苦恼，因为我也需要找工作了，需要想想后面应该做什么了。但是有了小宝的陪伴，这一切都不算什么。所以在旅行结束的没过几天，我就尽快找了个理由逃回学校。在那里我可以更肆无忌惮地和小宝视频，肆无忌惮地和小宝联络，可以更期待着小宝回来。</p>
+          <p>大约等了十多天，小宝终于回来了。那段时间我还是一样陪着小宝去上课，但是我们更多的在学校自习室自习，我也找到了自己想要考的方向。所以我一边考证，小宝一边考雅思，我们每天都在自习室度过。那段时间其实虽然是热恋，但是我们吵架的次数也很多，总觉得应该是一个磨合的过程，好在我们都很顺利度过了。</p>
+          <p>当时说要考证的时候，小宝哭了，小宝担心我会回福州，担心我会抛弃小宝离去，但是我跟小宝说不会的，我会尽我所有可能一定留下来。当然最后我也做到了，我成功地考过了证，并且找到了新的工作，至少迈出了留下来的第一步！</p>
+          <p>在我找到工作之后，也就是六月份了。那段时间也是天天吵架，因为刚工作不适应这个节奏，每天通勤时间太长、工作太累、休息太少，和小宝的见面也少，小宝读书也没有人陪，而且学校里的人越来越少，小宝会感觉越来越孤独。我们渐渐地吵架越来越多、越来越多的不理解、越来越少的见面。但是这一切都在之后慢慢地缓和过来了。</p>
+          <p>我们那段时间真的是非常珍惜每一次的见面，因为不知道毕业之后多久才能见一次面，我们都做好了最坏的打算，可能一两个月才能见一次面。</p>
+          <p>在拍毕业照的时候，也就是六月十七日，那天下午我们真的是拍了好多好多好多的照片，真的很开心很幸福。那时候的我们眼睛里都有光，我都感觉自己还是那种清纯少年的感觉，小宝也是那种校园大美女大校花的感觉，和现在的感觉完全不一样。</p>
+          <p>毕业的时间终于到了，我们都带着对未来更多的不安和期待开始了异地恋。但是我们真的是非常幸福的异地恋，我们几乎每周都见面。小宝为了照顾我，经济方面一直来找我；我也是只有在和小宝见面的时候充充电。虽然单休，虽然那时候加班时间很多，但是总是把自己最好的状态留给小宝。在之后慢慢地也熟悉了工作，和小宝的视频也越来越多了。</p>
+          <p>在九月份的时候，非常的焦躁不安，非常的想要换工作，非常的对未来感到迷茫。这个时候也是小宝，是你带我走出了困境，是你让我更坚定自己的想法，让我更大胆地去尝试。最后跳槽到了一家比之前好的公司。</p>
+          <p>在失业的一个月里，小宝虽然也会着急、也会催促我，但是始终会给我理解，始终会相信我会让我多去尝试，你会鼓励我，小宝会激励我，不会让我颓废懈怠下去。在这些事情上，我真的非常感谢小宝。我觉得小宝让我成熟了，让我更有担当、更有责任了，从一个少年可能慢慢地变成一个更有担当、更有责任的一个青年。</p>
+          <p>在这期间还发生了一件非常让我们都感到很开心的事情。还是小宝考了这么久的试，终于过了！陪着小宝在酒店准备考试，也是非常的紧张，也是希望小宝能考过。这次小宝虽然感觉不好，但是还是过了。小宝真的是很厉害，也能够从小宝最近的行为看出小宝这次考试真的是很认真，也是成熟了。</p>
+          <p>再接下来，我们还是会有很长一段时间的异地恋。但是小宝要相信，我会坚持下来的。我会留在厦门把工作做好，把身体养好，把周末时间空出来，好好地陪伴小宝。小宝呢，你就好好读书，好好吃饭，不要老是熬夜了，遇到什么事情要第一时间告诉我。有可能我第一时间帮不上忙，但我会一直都在，我会支持小宝，坚定地支持小宝，相信小宝一定会变得更好。</p>
+          <p>以后的时间还很长很长，我们之间的故事也还会有很多很多。我希望小宝幸福，希望我们幸福，希望我们都变得更好，每一天开开心心，把日子过好，把我们的感情经营好。我也要变得更上进、更努力，好好地赚大钱，为了能够和小宝以后在一起。</p>
+          <p class="small">小宝，一周年快乐！我爱你，我会一直一直爱你！我会好好对待小宝。不管我们之间还会有什么困难、挫折还是磨难，我们都会一起度过。我也会愿意多为小宝付出，愿意包容小宝，永远永远！</p>
+          <p class="sign">—— 爱你的宝宝</p>
+        </div>
+      </div>
+
+      <p class="finale-date">2026 · 12 · 08</p>
+    </div>
+  </section>
+
+  <footer>MADE FOR 小宝 · 365 DAYS</footer>
+</main>
+
+<div id="lb"><button class="close" aria-label="关闭">&times;</button><img id="lbImg" src="" alt=""><div class="cap" id="lbCap"></div></div>
+
+<audio id="bgm" src="assets/audio/piano.wav" loop preload="metadata"></audio>
+
+<script>
+(function(){
+  "use strict";
+
+  var START = new Date(2025, 11, 8, 0, 0, 0);
+  var PASS  = "1208";
+
+  /* ---------- 天数 ---------- */
+  function paintDays(){
+    var n = Math.floor((new Date() - START) / 86400000);
+    if(n < 0) n = 0;
+    var a = document.getElementById("daysNum");
+    if(a) a.textContent = n;
+    var now = new Date();
+    if(now.getMonth() === 11 && now.getDate() === 8){
+      var t = document.getElementById("heroToday");
+      if(t) t.classList.add("on");
+    }
+  }
+  paintDays();
+
+  /* ---------- 密码门 ---------- */
+  var buf = "";
+  var dots = document.querySelectorAll("#dots .dot-key");
+  var hint = document.getElementById("hint");
+  var dotsWrap = document.getElementById("dots");
+
+  function paintDots(){
+    for(var i=0;i<dots.length;i++) dots[i].classList.toggle("on", i < buf.length);
+  }
+  function unlock(){
+    hint.textContent = "欢迎回来";
+    hint.classList.remove("err");
+    setTimeout(function(){
+      document.getElementById("lock").classList.add("gone");
+      document.body.classList.remove("locked");
+      document.getElementById("main").classList.add("show");
+      document.getElementById("bgmBtn").classList.add("on");
+      setTimeout(function(){ revealAll(); onScroll(); }, 320);
+      playMusic();
+      setTimeout(showToast, 1800);
+    }, 520);
+  }
+  function wrong(){
+    dotsWrap.classList.add("shake");
+    hint.textContent = "再想想，是我们的日子";
+    hint.classList.add("err");
+    setTimeout(function(){ dotsWrap.classList.remove("shake"); buf = ""; paintDots(); }, 460);
+    setTimeout(function(){ hint.textContent = "四位数字"; hint.classList.remove("err"); }, 2200);
+  }
+  function push(k){
+    if(buf.length >= 4) return;
+    buf += k; paintDots();
+    if(buf.length === 4){
+      setTimeout(function(){ buf === PASS ? unlock() : wrong(); }, 200);
+    }
+  }
+  document.getElementById("keys").addEventListener("click", function(e){
+    var btn = e.target.closest(".kbtn");
+    if(!btn || btn.classList.contains("blank")) return;
+    var k = btn.getAttribute("data-k");
+    if(k === "del"){ buf = buf.slice(0,-1); paintDots(); return; }
+    push(k);
+  });
+  document.addEventListener("keydown", function(e){
+    if(document.getElementById("lock").classList.contains("gone")) return;
+    if(/^[0-9]$/.test(e.key)) push(e.key);
+    else if(e.key === "Backspace"){ buf = buf.slice(0,-1); paintDots(); }
+  });
+
+  /* ---------- 音乐 ---------- */
+  var bgm = document.getElementById("bgm");
+  var bgmBtn = document.getElementById("bgmBtn");
+  var toastTimer = null;
+  function showToast(){
+    var t = document.getElementById("toast");
+    t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 2600);
+  }
+  function playMusic(){
+    bgm.volume = 0.42;
+    var p = bgm.play();
+    if(p && p.then){
+      p.then(function(){ bgmBtn.classList.add("playing"); })
+       .catch(function(){ bgmBtn.classList.remove("playing"); });
+    }
+  }
+  bgmBtn.addEventListener("click", function(){
+    if(bgm.paused){
+      playMusic();
+    }else{
+      bgm.pause();
+      bgmBtn.classList.remove("playing");
+    }
+  });
+
+  /* ---------- 花瓣 ---------- */
+  (function petals(){
+    var box = document.getElementById("petals");
+    var n = window.innerWidth < 600 ? 8 : 14;
+    for(var i=0;i<n;i++){
+      var p = document.createElement("i");
+      p.className = "petal";
+      p.style.left = (Math.random()*100) + "vw";
+      p.style.animationDuration = (13 + Math.random()*14) + "s";
+      p.style.animationDelay = (-Math.random()*20) + "s";
+      p.style.opacity = (0.2 + Math.random()*0.34).toFixed(2);
+      box.appendChild(p);
+    }
+  })();
+
+  /* ---------- 滚动出现 ---------- */
+  var io = null;
+  function revealAll(){
+    var items = document.querySelectorAll(".reveal");
+    if(!("IntersectionObserver" in window)){
+      for(var i=0;i<items.length;i++) items[i].classList.add("in");
+      return;
+    }
+    io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+    items.forEach(function(el){ io.observe(el); });
+  }
+
+  /* ---------- 月份轨 ---------- */
+  var nodes = [].slice.call(document.querySelectorAll(".node"));
+  var ticks = [].slice.call(document.querySelectorAll(".rail-months b[data-m]"));
+  var rail = document.getElementById("rail");
+  var fill = document.getElementById("railFill");
+  var timeline = document.getElementById("timeline");
+  var heroH = window.innerHeight;
+  var lastActive = null;
+  var ticking = false;
+
+  function onScroll(){
+    var y = window.scrollY;
+    var mid = y + window.innerHeight * 0.42;
+
+    if(y > heroH * 0.62){ rail.classList.add("on"); } else { rail.classList.remove("on"); }
+
+    var actIdx = 0;
+    for(var i=0;i<nodes.length;i++){
+      var top = nodes[i].getBoundingClientRect().top + y;
+      if(top <= mid) actIdx = i;
+      if(top <= mid) nodes[i].classList.add("seen");
+    }
+    var m = nodes[actIdx].getAttribute("data-month");
+    if(m !== lastActive){
+      ticks.forEach(function(t){ t.classList.toggle("act", t.getAttribute("data-m") === m); });
+      lastActive = m;
+    }
+
+    var tlTop = timeline.getBoundingClientRect().top + y;
+    var tlH = timeline.offsetHeight;
+    var p = (mid - tlTop) / (tlH * 0.96);
+    if(p < 0) p = 0; if(p > 1) p = 1;
+    fill.style.width = (p * 100).toFixed(2) + "%";
+    ticking = false;
+  }
+  window.addEventListener("scroll", function(){
+    if(!ticking){ ticking = true; window.requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  window.addEventListener("resize", function(){ heroH = window.innerHeight; onScroll(); });
+
+  /* ---------- 大图 ---------- */
+  (function lightbox(){
+    var lb = document.getElementById("lb");
+    var lbImg = document.getElementById("lbImg");
+    var lbCap = document.getElementById("lbCap");
+    document.addEventListener("click", function(e){
+      var shot = e.target.closest(".shot");
+      if(!shot) return;
+      var img = shot.querySelector("img");
+      var cap = shot.querySelector("figcaption");
+      if(!img) return;
+      lbImg.src = img.getAttribute("src");
+      lbCap.textContent = cap ? cap.textContent : "";
+      lb.classList.add("on");
+    });
+    lb.addEventListener("click", function(){ lb.classList.remove("on"); });
+  })();
+
+  /* ---------- 结尾彩蛋 ---------- */
+  document.getElementById("heartBtn").addEventListener("click", function(){
+    var gate = document.getElementById("gate");
+    if(gate.classList.contains("open")){
+      gate.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    gate.classList.add("open");
+    setTimeout(function(){
+      gate.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 280);
+    for(var i=0;i<14;i++){
+      (function(k){
+        setTimeout(function(){
+          var p = document.createElement("i");
+          p.className = "petal";
+          p.style.left = (18 + Math.random()*64) + "vw";
+          p.style.top = "68vh";
+          p.style.animation = "fall 4.2s linear forwards";
+          p.style.opacity = ".7";
+          document.getElementById("petals").appendChild(p);
+          setTimeout(function(){ p.remove(); }, 4400);
+        }, k*90);
+      })(i);
+    }
+  });
+})();
+</script>
+<script>
+/* 隐藏宿主平台叠加在右下角的「豆包 AI 生成」角标 */
+(function(){
+  var RX = /豆包\s*AI\s*生成|AI\s*生成|AI生成/i;
+  function sweep(root){
+    var nodes = root.querySelectorAll ? root.querySelectorAll("div,span,a,p,button,section") : [];
+    for (var i=0;i<nodes.length;i++){
+      var el = nodes[i];
+      if (el.__mw) continue;
+      var txt = (el.textContent || "").replace(/\s+/g," ").trim();
+      if (!txt || txt.length > 12 || !RX.test(txt)) continue;
+      if (el.querySelectorAll("*").length > 2) continue;
+      var cs = getComputedStyle(el);
+      if (cs.position === "fixed" || cs.position === "absolute" || cs.zIndex > 999){
+        el.__mw = 1;
+        el.style.setProperty("display","none","important");
+        el.style.setProperty("visibility","hidden","important");
+        el.style.setProperty("opacity","0","important");
+      }
+    }
+  }
+  function run(){ try{ sweep(document); }catch(e){} 
+    var ifr = document.querySelectorAll("iframe");
+    for (var i=0;i<ifr.length;i++){
+      try{ if(ifr[i].contentDocument) sweep(ifr[i].contentDocument); }catch(e){}
+    }
+  }
+  var n = 0, tm = setInterval(function(){ run(); if(++n > 120) clearInterval(tm); }, 500);
+  document.addEventListener("DOMContentLoaded", run);
+  window.addEventListener("load", run);
+  try{ new MutationObserver(run).observe(document.documentElement, {childList:true, subtree:true}); }catch(e){}
+})();
+</script>
+</body>
+</html>
+
